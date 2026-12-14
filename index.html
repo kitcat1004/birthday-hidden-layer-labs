@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17151d">
-<title>Hidden Layer — Birthday Edition</title>
+<title>Hidden Layer Labs inspired — Cathy's 22 Edition</title>
 <style>
 :root{--bg:#17151d;--panel:#24212c;--panel2:#302c39;--ink:#f7f2ed;--muted:#aaa2b2;--pink:#f0a6c4;--lav:#b8a4ed;--mint:#a9d8c5;--gold:#f0cb87;--line:#484150;--bad:#ee9292}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302537 0,#17151d 48rem);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
@@ -21,8 +21,8 @@ h1{font-size:clamp(36px,8vw,64px);line-height:.98;letter-spacing:-.055em;margin:
 <div class="wrap">
   <div class="top"><div class="brand">✳ HIDDEN LAYER</div><div class="pill">BIRTHDAY EDITION</div></div>
   <section id="home">
-    <div class="hero"><h1>Find what’s<br><span style="color:var(--pink)">hidden.</span></h1><p>Four words are missing. Complete the mini-games to uncover them, then sort all 16 words into four secret groups. No rush — you can play solo or team up with friends.</p></div>
-    <div class="step">01 / UNLOCK THE WORDS</div>
+    <div class="hero"><h1>Trouve toutes<br><span style="color:var(--pink)">les catégories.</span></h1><p>Quatre mots manquent. Complète les mini-jeux pour les découvrir, puis associe les 16 mots dans 4 catégories différentes. Tu peux jouer en solo ou t'entreaider avec les autres - mais seulement l'un de vous sera le vainqueur.</p></div>
+    <div class="step">01 / DÉBLOQUE LES MOTS</div>
     <div class="card">
       <div class="row"><strong>Mini-game progress</strong><span class="muted small" id="progress">0 / 4 unlocked</span></div>
       <div style="height:7px;background:#403a48;border-radius:9px;margin:13px 0 16px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:var(--pink);transition:.3s"></div></div>
@@ -33,43 +33,43 @@ h1{font-size:clamp(36px,8vw,64px);line-height:.98;letter-spacing:-.055em;margin:
         <button class="challenge" data-game="anagram"><span class="num">04 — UNSCRAMBLE</span><strong>Anagramme</strong><span class="status" id="status-anagram">Remets les lettres dans le bon ordre</span></button>
       </div>
     </div>
-    <div class="step">02 / SOLVE THE BOARD</div>
+    <div class="step">02 / RÉSOUS LE TABLEAU</div>
     <div class="card">
-      <div class="row"><strong>Your 16 words</strong><span class="muted small" id="boardcount">12 / 16 visible</span></div>
-      <p class="small muted" style="margin:8px 0 14px">Select four words that belong together. The four missing tiles appear as you solve the mini-games.</p>
+      <div class="row"><strong>les 16 mots</strong><span class="muted small" id="boardcount">12 / 16 visible</span></div>
+      <p class="small muted" style="margin:8px 0 14px">Selectionne 4 mots qui vont ensemble. Les quatre mots manquants apparaîtront au fur et à mesure que tu trouves les mini-jeux.</p>
       <div id="groups"></div>
       <div class="wordgrid" id="board"></div>
       <div class="feedback" id="boardmsg"></div>
-      <div class="btnrow"><button class="btn" id="submitGroup" disabled>Submit group</button><button class="btn secondary" id="clearGroup">Clear</button></div>
-      <p class="small muted" style="margin:12px 0 0">Find all four groups. You have 4 mistakes available.</p>
+      <div class="btnrow"><button class="btn" id="submitGroup" disabled>Soumettre groupe</button><button class="btn secondary" id="clearGroup">Clear</button></div>
+      <p class="small muted" style="margin:12px 0 0">Trouve tous les groupes. Tu as 4 erreurs disponibles.</p>
     </div>
-    <div class="footer">Made for a birthday. Best played with a little friendly competition.</div>
+    <div class="footer">Made by 182ac Inc. Had AI help to code this, so if we burn next summer - my bad guys ㅜㅜ.</div>
   </section>
 
   <section id="games">
-    <button class="back" id="back">← BACK TO THE BOARD</button>
+    <button class="back" id="back">← REVENIR AU TABLEAU</button>
     <div class="card game" id="game-sopa">
-      <div class="step">MINI-GAME 01</div><h2>Sopa de letras</h2><p>Find the hidden three-letter word. Tap the letters in order, in a straight line.</p>
-      <div class="clue"><strong>Hint</strong><p style="margin:6px 0">What you do when you leave the ground and move through the air.</p></div><div class="searchgrid" id="sopagrid"></div><div class="feedback" id="sopamsg">Find the word in the grid.</div>
+      <div class="step">MINI-GAME 01</div><h2>Sopa de letras</h2><p>Trouve le mot. Tape les lettres dans l'ordre, en une ligne droite. Le mot est anglais.</p>
+      <div class="clue"><strong>Hint</strong><p style="margin:6px 0">What you do when you leave the ground and move through the air. (= ce que tu fais quand tu quittes le sol et tu bouges dans l'air.)</p></div><div class="searchgrid" id="sopagrid"></div><div class="feedback" id="sopamsg">Find the word in the grid.</div>
       <div class="btnrow"><button class="btn secondary" id="sopaclear">Clear selection</button></div>
     </div>
     <div class="card game" id="game-wordle">
-      <div class="step">MINI-GAME 02</div><h2>Wordle</h2><p>Guess the five-letter word in six tries. Green = right letter, right place. Gold = right letter, wrong place. No clues.</p>
-      <div id="wordlegrid"></div><div class="keyboard" id="keyboard"></div><div class="feedback" id="wordlemsg">Make your first guess.</div>
+      <div class="step">MINI-GAME 02</div><h2>Wordle</h2><p>Devine le mot, en 6 essais. Vert = bonne lettre, bon emplacement. Jaune = bonne lettre, mauvais emplacement.</p>
+      <div id="wordlegrid"></div><div class="keyboard" id="keyboard"></div><div class="feedback" id="wordlemsg">Fais ton premier essai.</div>
     </div>
     <div class="card game" id="game-crossword">
-      <div class="step">MINI-GAME 03</div><h2>Crossword</h2><p>Read the clue and enter the answer.</p>
-      <div class="clue"><strong>Across 1</strong><p style="margin:6px 0">A playful word for showing romantic interest or trying to charm someone.</p><div class="crossrow" id="crossrow"><input maxlength="1" aria-label="Letter 1"><input maxlength="1" aria-label="Letter 2"><input maxlength="1" aria-label="Letter 3"><input maxlength="1" aria-label="Letter 4"><input maxlength="1" aria-label="Letter 5"></div></div>
-      <div class="feedback" id="crossmsg"></div><button class="btn" id="crosscheck">Check answer</button>
+      <div class="step">MINI-GAME 03</div><h2>Crossword</h2><p>Lis l'indice et tappe la réponse. Le mot est en anglais.</p>
+      <div class="clue"><strong>Across 1</strong><p style="margin:6px 0">A playful word for showing romantic interest or trying to charm someone.(= un mot pour montrer de l'intérêt romantique ou essayer de charmer quelqu'un)</p><div class="crossrow" id="crossrow"><input maxlength="1" aria-label="Letter 1"><input maxlength="1" aria-label="Letter 2"><input maxlength="1" aria-label="Letter 3"><input maxlength="1" aria-label="Letter 4"><input maxlength="1" aria-label="Letter 5"></div></div>
+      <div class="feedback" id="crossmsg"></div><button class="btn" id="crosscheck">Verifier la réponse</button>
     </div>
     <div class="card game" id="game-anagram">
-      <div class="step">MINI-GAME 04</div><h2>Anagram</h2><p>Rearrange all four letters to make a word. No hints.</p>
+      <div class="step">MINI-GAME 04</div><h2>Anagram</h2><p>Réarrange les lettres de sorte qu'ils forment un mot. Le mot est en anglais.</p>
       <div class="anagram" id="anagramletters"></div><div class="answer" id="anagramslots"></div>
-      <div class="feedback" id="anagrammsg">Tap the letters in the correct order.</div>
-      <div class="btnrow"><button class="btn" id="anagramcheck">Check word</button><button class="btn secondary" id="anagramreset">Reset</button></div>
+      <div class="feedback" id="anagrammsg">Mets les lettres dans le bon ordre.</div>
+      <div class="btnrow"><button class="btn" id="anagramcheck">Vérifier le mot</button><button class="btn secondary" id="anagramreset">Reset</button></div>
     </div>
   </section>
-  <section id="win" class="hidden"><div class="card" style="text-align:center;padding:34px 20px"><div style="font-size:42px">✳</div><h1 style="font-size:42px">You got it.</h1><p class="muted">All four layers uncovered. Happy birthday!</p><button class="btn" onclick="location.reload()">Play again</button></div></section>
+  <section id="win" class="hidden"><div class="card" style="text-align:center;padding:34px 20px"><div style="font-size:42px">✳</div><h1 style="font-size:42px">Tu as trouvé.</h1><p class="muted">Les 4 catégories trouvées. Très bien joué!</p><button class="btn" onclick="location.reload()">Play again</button></div></section>
 </div>
 <script>
 const WORDS = [
