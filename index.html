@@ -111,7 +111,6 @@ if (SHUFFLED_WORDS.length !== WORDS.length || new Set(SHUFFLED_WORDS.map(w => w.
     [SHUFFLED_WORDS[i], SHUFFLED_WORDS[j]] = [SHUFFLED_WORDS[j], SHUFFLED_WORDS[i]];
   }
 }
-
 function saveProgress(){
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
