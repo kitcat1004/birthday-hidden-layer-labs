@@ -59,7 +59,7 @@ h1{font-size:clamp(36px,8vw,64px);line-height:.98;letter-spacing:-.055em;margin:
     </div>
     <div class="card game" id="game-crossword">
       <div class="step">MINI-GAME 03</div><h2>Crossword</h2><p>Lis l'indice et tappe la réponse. Le mot est en anglais.</p>
-      <div class="clue"><strong>Across 1</strong><p style="margin:6px 0">A playful word for showing romantic interest or trying to charm someone.(= un mot pour montrer de l'intérêt romantique ou essayer de charmer quelqu'un)</p><div class="crossrow" id="crossrow"><input maxlength="1" aria-label="Letter 1"><input maxlength="1" aria-label="Letter 2"><input maxlength="1" aria-label="Letter 3"><input maxlength="1" aria-label="Letter 4"><input maxlength="1" aria-label="Letter 5"></div></div>
+      <div class="clue"><strong>Across 1</strong><p style="margin:6px 0">Une marque de chips très connue.</p><div class="crossrow" id="crossrow"><input maxlength="1" aria-label="Letter 1"><input maxlength="1" aria-label="Letter 2"><input maxlength="1" aria-label="Letter 3"><input maxlength="1" aria-label="Letter 4"><input maxlength="1" aria-label="Letter 5"></div></div>
       <div class="feedback" id="crossmsg"></div><button class="btn" id="crosscheck">Verifier la réponse</button>
     </div>
     <div class="card game" id="game-anagram">
@@ -73,13 +73,13 @@ h1{font-size:clamp(36px,8vw,64px);line-height:.98;letter-spacing:-.055em;margin:
 </div>
 <script>
 const WORDS = [
-  {word:"PRIVATE",group:0},{word:"MAIN",group:0},{word:"DUMP",group:0},{word:"SECRET",group:0},
-  {word:"PORNSTAR",group:1},{word:"TEMPURA",group:1},{word:"PLUM",group:1},{word:"TAKIS",group:1},
-  {word:"PARTY",group:2,hidden:"wordle"},{word:"FLY",group:2,hidden:"sopa"},{word:"FLIRT",group:2,hidden:"crossword"},{word:"SOJU",group:2,hidden:"anagram"},
-  {word:"GLASSES",group:3},{word:"BRACES",group:3},{word:"SHAVED",group:3},{word:"NATURAL",group:3}
+  {word:"PRIVATE",group:0},{word:"MAIN",group:0,hidden:"sopa"},{word:"DUMP",group:0},{word:"SECRET",group:0},
+  {word:"PORNSTAR",group:1},{word:"TEMPURA",group:1},{word:"PLUM",group:1},{word:"TAKIS",group:1,hidden:"crossword"},
+  {word:"PARTY",group:2,hidden:"wordle"},{word:"FLY",group:2},{word:"FLIRT",group:2},{word:"SOJU",group:2},
+  {word:"GLASSES",group:3},{word:"BRACES",group:3,hidden:"anagram"},{word:"SHAVED",group:3},{word:"NATURAL",group:3}
 ];
 const GROUP_NAMES=["ACCOUNTS","GO-TO PICKS","SPOTIFY SONGS","RENTRÉE LOOKS"];
-const TARGET={sopa:"FLY",wordle:"PARTY",crossword:"FLIRT",anagram:"SOJU"};
+const TARGET={sopa:"MAIN",wordle:"PARTY",crossword:"TAKIS",anagram:"BRACES"};
 const unlocked=new Set(), selected=new Set(), solved=new Set(); let mistakes=0, activeGame=null;
 const $=id=>document.getElementById(id);
 const SHUFFLED_WORDS = [...WORDS];
@@ -122,9 +122,9 @@ $("submitGroup").onclick=()=>{
 $("clearGroup").onclick=()=>{selected.clear();$("boardmsg").textContent="";renderBoard()};
 
 // SOPA: FLY hidden diagonally
-const sopaRows=["FQZABCD","XLYMNOP","RSTUVWX","ABCDFGH","IJKLMNO","PQYSTUV","WXRZABC"];
+const sopaRows=["MQZABCD","XAOMNOP","RSIUVWX","ABCNFGH","IJKLMNO","PQYSTUV","WXRZABC"];
 let sopaPick=[];
-function drawSopa(){const grid=$("sopagrid");grid.innerHTML=sopaRows.join("").split("").map((c,i)=>`<button class="searchcell" data-i="${i}">${c}</button>`).join("");grid.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sopaPick.includes(i))sopaPick=sopaPick.filter(x=>x!==i);else sopaPick.push(i);b.classList.toggle("pick",sopaPick.includes(i));const letters=sopaPick.map(n=>sopaRows[Math.floor(n/7)][n%7]).join("");if(letters==="FLY"){b.classList.add("found");$("sopamsg").textContent="Found it — FLY is unlocked!";setTimeout(()=>unlock("sopa"),650)}else if(sopaPick.length===3){$("sopamsg").textContent="Not that word. Try again.";sopaPick=[];setTimeout(drawSopa,450)}})}
+function drawSopa(){const grid=$("sopagrid");grid.innerHTML=sopaRows.join("").split("").map((c,i)=>`<button class="searchcell" data-i="${i}">${c}</button>`).join("");grid.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sopaPick.includes(i))sopaPick=sopaPick.filter(x=>x!==i);else sopaPick.push(i);b.classList.toggle("pick",sopaPick.includes(i));const letters=sopaPick.map(n=>sopaRows[Math.floor(n/7)][n%7]).join("");if(letters==="MAIN"){b.classList.add("found");$("sopamsg").textContent="Found it — MAIN is unlocked!";setTimeout(()=>unlock("sopa"),650)}else if(sopaPick.length===3){$("sopamsg").textContent="Not that word. Try again.";sopaPick=[];setTimeout(drawSopa,450)}})}
 $("sopaclear").onclick=()=>{sopaPick=[];drawSopa();$("sopamsg").textContent="Find the word in the grid."};drawSopa();
 
 // WORDLE PARTY
@@ -143,14 +143,51 @@ drawWordle();
 // CROSSWORD single entry, clue supplied
 const crossInputs=[...$("crossrow").querySelectorAll("input")];
 crossInputs.forEach((input,i)=>input.addEventListener("input",()=>{input.value=input.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,1);if(input.value&&crossInputs[i+1])crossInputs[i+1].focus()}));
-$("crosscheck").onclick=()=>{if(crossInputs.map(x=>x.value).join("")==="FLIRT"){ $("crossmsg").textContent="Correct — FLIRT is unlocked!";setTimeout(()=>unlock("crossword"),650)}else $("crossmsg").textContent="Not quite. Check the clue and try again."};
+$("crosscheck").onclick=()=>{if(crossInputs.map(x=>x.value).join("")==="TAKIS"){ $("crossmsg").textContent="Correct — FLIRT is unlocked!";setTimeout(()=>unlock("crossword"),650)}else $("crossmsg").textContent="Not quite. Check the clue and try again."};
 crossInputs.forEach(input=>input.addEventListener("keydown",e=>{if(e.key==="Enter")$("crosscheck").click()}));
 
-// ANAGRAM SOJU
-let anagramPick=[];
-function drawAnagram(){const letters=["U","O","S","J"];const box=$("anagramletters");box.innerHTML=letters.map((l,i)=>`<button class="letter ${anagramPick.includes(i)?"used":""}" data-i="${i}" ${anagramPick.includes(i)?"disabled":""}>${l}</button>`).join("");box.querySelectorAll("button").forEach(b=>b.onclick=()=>{anagramPick.push(+b.dataset.i);drawAnagram()});$("anagramslots").innerHTML=[0,1,2,3].map((_,i)=>`<div class="slot">${letters[anagramPick[i]]||""}</div>`).join("")}
-$("anagramcheck").onclick=()=>{const answer=anagramPick.map(i=>["U","O","S","J"][i]).join("");if(answer==="SOJU"){$("anagrammsg").textContent="Correct — SOJU is unlocked!";setTimeout(()=>unlock("anagram"),650)}else $("anagrammsg").textContent="Not quite — rearrange the letters."};
-$("anagramreset").onclick=()=>{anagramPick=[];drawAnagram();$("anagrammsg").textContent="Tap the letters in the correct order."};drawAnagram();
+// ANAGRAM BRACES
+let anagramPick=Array.isArray(savedProgress?.anagramPick)
+  ? savedProgress.anagramPick.filter(i => Number.isInteger(i) && i >= 0 && i < 6).slice(0,6)
+  : [];
+
+function drawAnagram(){
+  const letters=["S","A","R","E","C","B"];
+  const box=$("anagramletters");
+
+  box.innerHTML=letters.map((l,i)=>
+    `<button class="letter ${anagramPick.includes(i)?"used":""}" data-i="${i}" ${anagramPick.includes(i)?"disabled":""}>${l}</button>`
+  ).join("");
+
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    anagramPick.push(+b.dataset.i);
+    saveProgress();
+    drawAnagram();
+  });
+
+  $("anagramslots").innerHTML=Array.from({length:6},(_,i)=>
+    `<div class="slot">${letters[anagramPick[i]]||""}</div>`
+  ).join("");
+}
+
+$("anagramcheck").onclick=()=>{
+  const answer=anagramPick.map(i=>["S","A","R","E","C","B"][i]).join("");
+  if(answer==="BRACES"){
+    $("anagrammsg").textContent="Correct — BRACES is unlocked!";
+    setTimeout(()=>unlock("anagram"),650);
+  }else{
+    $("anagrammsg").textContent="Not quite — rearrange the letters.";
+  }
+};
+
+$("anagramreset").onclick=()=>{
+  anagramPick=[];
+  saveProgress();
+  drawAnagram();
+  $("anagrammsg").textContent="Tap the letters in the correct order.";
+};
+
+drawAnagram();
 renderBoard();
 </script>
 </body></html>
