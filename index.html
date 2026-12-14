@@ -82,7 +82,17 @@ const GROUP_NAMES=["ACCOUNTS","GO-TO PICKS","SPOTIFY SONGS","RENTRÉE LOOKS"];
 const TARGET={sopa:"FLY",wordle:"PARTY",crossword:"FLIRT",anagram:"SOJU"};
 const unlocked=new Set(), selected=new Set(), solved=new Set(); let mistakes=0, activeGame=null;
 const $=id=>document.getElementById(id);
-function visibleWords(){return WORDS.filter(x=>!x.hidden||unlocked.has(x.hidden))}
+const SHUFFLED_WORDS = [...WORDS];
+
+for (let i = SHUFFLED_WORDS.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [SHUFFLED_WORDS[i], SHUFFLED_WORDS[j]] =
+  [SHUFFLED_WORDS[j], SHUFFLED_WORDS[i]];
+}
+
+function visibleWords(){
+  return SHUFFLED_WORDS.filter(x => !x.hidden || unlocked.has(x.hidden));
+}
 function renderBoard(){
   $("progress").textContent=`${unlocked.size} / 4 unlocked`; $("bar").style.width=(unlocked.size*25)+"%";
   $("boardcount").textContent=`${visibleWords().length} / 16 visible`;
