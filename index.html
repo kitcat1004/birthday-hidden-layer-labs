@@ -122,7 +122,7 @@ $("submitGroup").onclick=()=>{
 $("clearGroup").onclick=()=>{selected.clear();$("boardmsg").textContent="";renderBoard()};
 
 // SOPA: FLY hidden diagonally
-const sopaRows=["FQZABCD","XLYMNOP","RSTUVWX","ABCDFGH","IJKLMNO","PQRSTUV","WXYZABC"];
+const sopaRows=["FQZABCD","XLYMNOP","RSTUVWX","ABCDFGH","IJKLMNO","PQYSTUV","WXRZABC"];
 let sopaPick=[];
 function drawSopa(){const grid=$("sopagrid");grid.innerHTML=sopaRows.join("").split("").map((c,i)=>`<button class="searchcell" data-i="${i}">${c}</button>`).join("");grid.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sopaPick.includes(i))sopaPick=sopaPick.filter(x=>x!==i);else sopaPick.push(i);b.classList.toggle("pick",sopaPick.includes(i));const letters=sopaPick.map(n=>sopaRows[Math.floor(n/7)][n%7]).join("");if(letters==="FLY"){b.classList.add("found");$("sopamsg").textContent="Found it — FLY is unlocked!";setTimeout(()=>unlock("sopa"),650)}else if(sopaPick.length===3){$("sopamsg").textContent="Not that word. Try again.";sopaPick=[];setTimeout(drawSopa,450)}})}
 $("sopaclear").onclick=()=>{sopaPick=[];drawSopa();$("sopamsg").textContent="Find the word in the grid."};drawSopa();
