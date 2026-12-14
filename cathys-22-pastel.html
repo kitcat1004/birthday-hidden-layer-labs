@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFCF6">
+<title>Hidden Layer Labs inspired — Cathy's 22 Edition</title>
+<style>
+
+:root{
+  --lavender:#F1E5F5;
+  --pink:#F9DCE9;
+  --blue:#E3F1F8;
+  --yellow:#FFF2CB;
+  --orchid:#EEDDF0;
+  --green:#EAF2D8;
+  --aqua:#DDF1EF;
+  --mint:#E5F1E8;
+  --cream:#FFFCF6;
+
+  --ink:#514653;
+  --muted:#8D7F8C;
+  --line:#E9DCE8;
+  --panel:#FFFEFB;
+  --panel2:#F7EEF5;
+  --accent:#A87598;
+  --gold:#A88950;
+  --bad:#B96F79;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:850px;margin:auto;padding:28px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:34px}
+.brand{font-size:12px;letter-spacing:.2em;font-weight:800;color:var(--accent)}
+.pill{border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 11px;font-size:11px;letter-spacing:.08em}
+h1{font-size:clamp(36px,8vw,64px);line-height:.98;letter-spacing:-.055em;margin:0 0 12px;color:var(--ink)}
+.hero p{color:var(--muted);line-height:1.6;max-width:560px;margin:0}
+.hero{margin-bottom:28px}
+.step{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.17em;margin:28px 0 12px}
+.step:after{content:"";height:1px;background:var(--line);flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 8px 25px #cdbbd522}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.challenge-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.challenge{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:15px;text-align:left;color:var(--ink);min-height:112px;transition:.15s}
+.challenge:nth-child(4n+2){background:#FCEEF2}
+.challenge:nth-child(4n+3){background:#EDF5FA}
+.challenge:nth-child(4n+4){background:#F8F2DF}
+.challenge:hover{border-color:#D8A9C1;transform:translateY(-1px)}
+.challenge.done{border-color:#B8D2BC;background:var(--mint)}
+.challenge .num{font-size:10px;color:var(--accent);letter-spacing:.15em;font-weight:800}
+.challenge strong{display:block;margin:8px 0 4px;font-size:16px;color:var(--ink)}
+.status{font-size:11px;color:var(--muted)}
+.done .status{color:#66856D}
+.btn{border:0;border-radius:12px;background:var(--pink);color:var(--ink);font-weight:800;padding:12px 17px}
+.btn.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.wordgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:var(--blue);border:1px solid #D5E7EF;border-radius:12px;min-height:62px;color:var(--ink);font-weight:850;font-size:clamp(11px,2.5vw,15px);letter-spacing:.03em;padding:7px 3px}
+.tile:nth-child(4n+2){background:var(--pink);border-color:#F0D1DF}
+.tile:nth-child(4n+3){background:var(--lavender);border-color:#E3D5E9}
+.tile:nth-child(4n+4){background:var(--yellow);border-color:#F0E5BE}
+.tile.selected{background:#E8D6EC;border-color:#B88BB0;box-shadow:inset 0 0 0 1px #B88BB0}
+.tile.solved{background:var(--mint);border-color:#B8D2BC;color:var(--ink)}
+.solved-group{border-radius:13px;padding:13px;background:var(--mint);border:1px solid #C9DDCB;margin:8px 0}
+.solved-group b{color:#66856D;font-size:12px;letter-spacing:.12em}
+.solved-group p{margin:7px 0 0;font-weight:800;letter-spacing:.04em;color:var(--ink)}
+.game{display:none}
+.game.active{display:block}
+.game h2{margin:0 0 6px;font-size:25px;letter-spacing:-.03em;color:var(--ink)}
+.game p{color:var(--muted);line-height:1.5}
+.back{background:none;border:0;color:var(--accent);padding:0;margin-bottom:18px;font-weight:700}
+.letters{display:grid;grid-template-columns:repeat(5,42px);gap:5px;justify-content:center;margin:18px auto}
+.cell{width:42px;height:42px;border:1px solid var(--line);border-radius:7px;background:var(--blue);color:var(--ink);display:grid;place-items:center;font-weight:800}
+.cell.green{background:#DDEFE1;border-color:#B9D5BE}
+.cell.yellow{background:#FFF0C9;border-color:#E8D69D}
+.cell.gray{background:#EAE5EA;border-color:#D8CFD8}
+.keyboard{display:grid;gap:6px;max-width:390px;margin:14px auto}
+.keyrow{display:flex;justify-content:center;gap:5px}
+.key{border:1px solid var(--line);border-radius:6px;background:var(--lavender);color:var(--ink);font-weight:800;min-width:28px;height:42px;padding:0 8px}
+.key.wide{font-size:10px;min-width:52px;background:var(--pink)}
+.feedback{min-height:22px;text-align:center;color:var(--gold);font-size:13px;margin:8px 0}
+.searchgrid{display:grid;grid-template-columns:repeat(7,38px);gap:4px;justify-content:center;margin:18px auto}
+.searchcell{width:38px;height:38px;border-radius:7px;background:var(--blue);color:var(--ink);border:1px solid #D5E7EF;display:grid;place-items:center;font-weight:800;cursor:pointer}
+.searchcell:nth-child(3n+2){background:var(--pink);border-color:#F0D1DF}
+.searchcell.pick{background:#E8D6EC;border-color:#B88BB0}
+.searchcell.found{background:var(--mint);border-color:#B8D2BC}
+.anagram{display:flex;justify-content:center;gap:9px;margin:22px 0}
+.letter{background:var(--orchid);border:1px solid #E3D5E9;color:var(--ink);border-radius:10px;width:48px;height:52px;display:grid;place-items:center;font-size:22px;font-weight:900;cursor:pointer}
+.letter.used{opacity:.35}
+.answer{display:flex;justify-content:center;gap:6px;min-height:48px;margin:12px}
+.slot{width:42px;height:42px;border:1px dashed #C6B4C6;border-radius:8px;display:grid;place-items:center;font-weight:800;color:var(--ink);background:#FFFEFB}
+.clue{background:var(--yellow);border:1px solid #F0E5BE;border-radius:12px;padding:12px;margin:8px 0}
+.clue input{width:100%;margin-top:8px;background:#FFFEFB;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--ink);text-transform:uppercase}
+.crossrow{display:flex;gap:6px;margin-top:12px}
+.crossrow input{width:43px;height:45px;text-align:center;font-size:20px;font-weight:900;margin:0;padding:0;border-radius:7px;background:#FFFEFB;color:var(--ink);border:1px solid var(--line)}
+.footer{margin-top:30px;text-align:center;color:var(--muted);font-size:11px}
+.hidden{display:none!important}
+@media(max-width:520px){
+  .wrap{padding:20px 13px 44px}
+  .card{padding:16px}
+  .challenge-list{grid-template-columns:1fr 1fr}
+  .challenge{padding:12px;min-height:105px}
+  .searchgrid{grid-template-columns:repeat(7,min(10vw,38px));gap:3px}
+  .searchcell{width:min(10vw,38px);height:min(10vw,38px)}
+  .cell{width:39px;height:39px}
+  .letters{grid-template-columns:repeat(5,39px)}
+  .key{min-width:23px;padding:0 5px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">✳ HIDDEN LAYER LABS INSPIRED</div><div class="pill">CATHY'S 22 EDITION</div></div>
+  <section id="home">
+    <div class="hero"><h1>Trouve toutes<br><span style="color:var(--accent)">les catégories.</span></h1><p>Quatre mots manquent. Complète les mini-jeux pour les découvrir, puis associe les 16 mots dans 4 catégories différentes. Tu peux jouer en solo ou t'entreaider avec les autres - mais seulement l'un de vous sera le vainqueur.</p></div>
+    <div class="step">01 / DÉBLOQUE LES MOTS</div>
+    <div class="card">
+      <div class="row"><strong>Progression des mini-jeux</strong><span class="muted small" id="progress">0 / 4 débloqués</span></div>
+      <div style="height:7px;background:#EEDDF0;border-radius:9px;margin:13px 0 16px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:var(--pink);transition:.3s"></div></div>
+      <div class="challenge-list">
+        <button class="challenge" data-game="sopa"><span class="num">01 — WORD HUNT</span><strong>Mots mêlés</strong><span class="status" id="status-sopa">Retrouve le mot caché dans la grille</span></button>
+        <button class="challenge" data-game="wordle"><span class="num">02 — GUESS</span><strong>Mot mystère</strong><span class="status" id="status-wordle">Devine le mot en six essais maximum</span></button>
+        <button class="challenge" data-game="crossword"><span class="num">03 — CLUES</span><strong>Mots croisés</strong><span class="status" id="status-crossword">Résous les indices pour trouver le mot</span></button>
+        <button class="challenge" data-game="anagram"><span class="num">04 — UNSCRAMBLE</span><strong>Anagramme</strong><span class="status" id="status-anagram">Remets les lettres dans le bon ordre</span></button>
+      </div>
+    </div>
+    <div class="step">02 / RÉSOUS LE TABLEAU</div>
+    <div class="card">
+      <div class="row"><strong>les 16 mots</strong><span class="muted small" id="boardcount">12 / 16 visibles</span></div>
+      <p class="small muted" style="margin:8px 0 14px">Sélectionne 4 mots qui vont ensemble. Les quatre mots manquants apparaîtront au fur et à mesure que tu trouves les mini-jeux.</p>
+      <div id="groups"></div>
+      <div class="wordgrid" id="board"></div>
+      <div class="feedback" id="boardmsg"></div>
+      <div class="btnrow"><button class="btn" id="submitGroup" disabled>Soumettre groupe</button><button class="btn secondary" id="clearGroup">Effacer</button></div>
+      <p class="small muted" style="margin:12px 0 0">Trouve tous les groupes. Tu as 4 erreurs disponibles.</p>
+    </div>
+    <div class="footer">Made by 182ac Inc. Had AI help to code this, so if we burn next summer - my bad guys ㅜㅜ.</div>
+  </section>
+
+  <section id="games">
+    <button class="back" id="back">← REVENIR AU TABLEAU</button>
+    <div class="card game" id="game-sopa">
+      <div class="step">MINI-GAME 01</div><h2>Sopa de letras</h2><p>Trouve le mot. Tape les lettres dans l'ordre, en une ligne droite. Le mot est anglais.</p>
+      <div class="clue"><strong>Hint</strong><p style="margin:6px 0">What you do when you leave the ground and move through the air. (= ce que tu fais quand tu quittes le sol et tu bouges dans l'air.)</p></div><div class="searchgrid" id="sopagrid"></div><div class="feedback" id="sopamsg">Find the word in the grid.</div>
+      <div class="btnrow"><button class="btn secondary" id="sopaclear">Clear selection</button></div>
+    </div>
+    <div class="card game" id="game-wordle">
+      <div class="step">MINI-GAME 02</div><h2>Wordle</h2><p>Devine le mot, en 6 essais. Vert = bonne lettre, bon emplacement. Jaune = bonne lettre, mauvais emplacement.</p>
+      <div id="wordlegrid"></div><div class="keyboard" id="keyboard"></div><div class="feedback" id="wordlemsg">Fais ton premier essai.</div><div class="btnrow"><button class="btn secondary" id="wordlereset">Recommencer ce mini-jeu</button></div>
+    </div>
+    <div class="card game" id="game-crossword">
+      <div class="step">MINI-GAME 03</div><h2>Crossword</h2><p>Lis l'indice et tappe la réponse. Le mot est en anglais.</p>
+      <div class="clue"><strong>Across 1</strong><p style="margin:6px 0">A playful word for showing romantic interest or trying to charm someone.(= un mot pour montrer de l'intérêt romantique ou essayer de charmer quelqu'un)</p><div class="crossrow" id="crossrow"><input maxlength="1" aria-label="Letter 1"><input maxlength="1" aria-label="Letter 2"><input maxlength="1" aria-label="Letter 3"><input maxlength="1" aria-label="Letter 4"><input maxlength="1" aria-label="Letter 5"></div></div>
+      <div class="feedback" id="crossmsg"></div><button class="btn" id="crosscheck">Vérifier la réponse</button>
+    </div>
+    <div class="card game" id="game-anagram">
+      <div class="step">MINI-GAME 04</div><h2>Anagram</h2><p>Réarrange les lettres de sorte qu'ils forment un mot. Le mot est en anglais.</p>
+      <div class="anagram" id="anagramletters"></div><div class="answer" id="anagramslots"></div>
+      <div class="feedback" id="anagrammsg">Mets les lettres dans le bon ordre.</div>
+      <div class="btnrow"><button class="btn" id="anagramcheck">Vérifier le mot</button><button class="btn secondary" id="anagramreset">Reset</button></div>
+    </div>
+  </section>
+  <section id="win" class="hidden"><div class="card" style="text-align:center;padding:34px 20px"><div style="font-size:42px">✳</div><h1 style="font-size:42px">Tu as trouvé.</h1><p class="muted">Les 4 catégories trouvées. Très bien joué!</p><button class="btn" onclick="location.reload()">Play again</button></div></section>
+</div>
+<script>
+const WORDS = [
+  {word:"PRIVATE",group:0},{word:"MAIN",group:0},{word:"DUMP",group:0},{word:"SECRET",group:0},
+  {word:"PORNSTAR",group:1},{word:"TEMPURA",group:1},{word:"PLUM",group:1},{word:"TAKIS",group:1},
+  {word:"PARTY",group:2,hidden:"wordle"},{word:"FLY",group:2,hidden:"sopa"},{word:"FLIRT",group:2,hidden:"crossword"},{word:"SOJU",group:2,hidden:"anagram"},
+  {word:"GLASSES",group:3},{word:"BRACES",group:3},{word:"SHAVED",group:3},{word:"NATURAL",group:3}
+];
+const GROUP_NAMES=["ACCOUNTS","GO-TO PICKS","SPOTIFY SONGS","RENTRÉE LOOKS"];
+const TARGET={sopa:"FLY",wordle:"PARTY",crossword:"FLIRT",anagram:"SOJU"};
+const SAVE_KEY = "cathy22-hidden-layer-progress-v1";
+const $=id=>document.getElementById(id);
+
+function loadSavedProgress(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!saved || typeof saved !== "object") return null;
+    return saved;
+  } catch (error) {
+    return null;
+  }
+}
+const savedProgress = loadSavedProgress();
+const validGameIds = ["sopa","wordle","crossword","anagram"];
+const unlocked = new Set((savedProgress?.unlocked || []).filter(id => validGameIds.includes(id)));
+const selected = new Set();
+const solved = new Set((savedProgress?.solved || []).filter(g => Number.isInteger(g) && g >= 0 && g < 4));
+let mistakes = Number.isInteger(savedProgress?.mistakes) ? Math.max(0, Math.min(4, savedProgress.mistakes)) : 0;
+let activeGame=null;
+
+const savedWordOrder = Array.isArray(savedProgress?.wordOrder)
+  ? savedProgress.wordOrder.map(word => WORDS.find(w => w.word === word)).filter(Boolean)
+  : [];
+
+const hasValidSavedOrder =
+  savedProgress?.shuffleVersion === 2 &&
+  savedWordOrder.length === WORDS.length &&
+  new Set(savedWordOrder.map(w => w.word)).size === WORDS.length;
+
+const SHUFFLED_WORDS = hasValidSavedOrder ? savedWordOrder : [...WORDS];
+
+if (!hasValidSavedOrder) {
+  for (let i = SHUFFLED_WORDS.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [SHUFFLED_WORDS[i], SHUFFLED_WORDS[j]] =
+    [SHUFFLED_WORDS[j], SHUFFLED_WORDS[i]];
+  }
+}
+function saveProgress(){
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      unlocked: [...unlocked],
+      solved: [...solved],
+      mistakes,
+      shuffleVersion: 2,
+wordOrder: SHUFFLED_WORDS.map(item => item.word),
+      wordleGuesses: guesses,
+      wordleCurrent: current,
+      anagramPick
+    }));
+  } catch (error) {
+    // The game still works if browser storage is unavailable.
+  }
+}
+
+function visibleWords(){
+  return SHUFFLED_WORDS.filter(x => !x.hidden || unlocked.has(x.hidden));
+}
+function renderBoard(){
+  $("progress").textContent=`${unlocked.size} / 4 unlocked`; $("bar").style.width=(unlocked.size*25)+"%";
+  $("boardcount").textContent=`${visibleWords().length} / 16 visible`;
+  for(const [id,label] of Object.entries({sopa:"Find the hidden word",wordle:"Six attempts",crossword:"Solve the clue",anagram:"Rearrange the letters"})){
+    const done=unlocked.has(id); $("status-"+id).textContent=done?"✓ Word unlocked":label;
+    document.querySelector(`[data-game="${id}"]`).classList.toggle("done",done);
+  }
+  $("groups").innerHTML=[...solved].map(g=>`<div class="solved-group"><b>✓ ${GROUP_NAMES[g]}</b><p>${WORDS.filter(w=>w.group===g).map(w=>w.word).join(" · ")}</p></div>`).join("");
+  $("board").innerHTML=visibleWords().filter(w=>!solved.has(w.group)).map(w=>`<button class="tile ${selected.has(w.word)?"selected":""}" data-word="${w.word}">${w.word}</button>`).join("");
+  document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{const w=b.dataset.word;if(selected.has(w))selected.delete(w);else if(selected.size<4)selected.add(w);renderBoard();$("submitGroup").disabled=selected.size!==4});
+  $("submitGroup").disabled=selected.size!==4;
+  $("clearGroup").disabled=selected.size===0;
+  if(solved.size===4){$("home").classList.add("hidden");$("games").classList.add("hidden");$("win").classList.remove("hidden")}
+}
+function unlock(id){unlocked.add(id);selected.clear();saveProgress();$("games").classList.add("hidden");$("home").classList.remove("hidden");renderBoard()}
+document.querySelectorAll(".challenge").forEach(b=>b.onclick=()=>openGame(b.dataset.game));
+function openGame(id){if(unlocked.has(id))return;$("home").classList.add("hidden");$("games").classList.remove("hidden");document.querySelectorAll(".game").forEach(g=>g.classList.remove("active"));$("game-"+id).classList.add("active");activeGame=id}
+$("back").onclick=()=>{$("games").classList.add("hidden");$("home").classList.remove("hidden")};
+
+$("submitGroup").onclick=()=>{
+ if(selected.size!==4)return;const arr=[...selected], group=WORDS.find(w=>w.word===arr[0])?.group;
+ if(arr.every(w=>WORDS.find(x=>x.word===w)?.group===group)&&!solved.has(group)){
+   solved.add(group);saveProgress();$("boardmsg").textContent="Correct group!";$("boardmsg").style.color="var(--mint)";
+ }else{mistakes++;saveProgress();$("boardmsg").textContent=`Not quite — ${Math.max(0,4-mistakes)} mistakes remaining.`;$("boardmsg").style.color="var(--gold)";if(mistakes>=4)$("boardmsg").textContent="No mistakes left — keep trying for this demo!"}
+ selected.clear();renderBoard();
+};
+$("clearGroup").onclick=()=>{selected.clear();$("boardmsg").textContent="";renderBoard()};
+
+// SOPA: FLY hidden diagonally
+const sopaRows=["FQZABCD","XLOMNOP","RSTUVWX","ABCDFGH","IJKLMNO","PQYSTUV","WXRZABC"];
+let sopaPick=[];
+function drawSopa(){const grid=$("sopagrid");grid.innerHTML=sopaRows.join("").split("").map((c,i)=>`<button class="searchcell" data-i="${i}">${c}</button>`).join("");grid.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sopaPick.includes(i))sopaPick=sopaPick.filter(x=>x!==i);else sopaPick.push(i);b.classList.toggle("pick",sopaPick.includes(i));const letters=sopaPick.map(n=>sopaRows[Math.floor(n/7)][n%7]).join("");if(letters==="FLY"){b.classList.add("found");$("sopamsg").textContent="Found it — FLY is unlocked!";setTimeout(()=>unlock("sopa"),650)}else if(sopaPick.length===3){$("sopamsg").textContent="Not that word. Try again.";sopaPick=[];setTimeout(drawSopa,450)}})}
+$("sopaclear").onclick=()=>{sopaPick=[];drawSopa();$("sopamsg").textContent="Find the word in the grid."};drawSopa();
+
+// WORDLE PARTY
+let guesses=Array.isArray(savedProgress?.wordleGuesses) ? savedProgress.wordleGuesses.filter(g => typeof g === "string" && /^[A-Z]{5}$/.test(g)).slice(0,6) : [];
+let current=typeof savedProgress?.wordleCurrent === "string" ? savedProgress.wordleCurrent.replace(/[^A-Z]/g, "").slice(0,5) : "";
+const keys=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
+function drawWordle(){
+ const grid=$("wordlegrid");grid.innerHTML="";
+ for(let r=0;r<6;r++){const row=document.createElement("div");row.className="letters";for(let c=0;c<5;c++){const cell=document.createElement("div");cell.className="cell";const val=(guesses[r]||"")[c]||(r===guesses.length?current[c]:"");cell.textContent=val||"";if(guesses[r]){const ans=TARGET.wordle.split("");let cls="gray";if(ans[c]===guesses[r][c])cls="green";else if(ans.includes(guesses[r][c]))cls="yellow";cell.classList.add(cls)}row.append(cell)}grid.append(row)}
+ $("keyboard").innerHTML=keys.map((line,i)=>`<div class="keyrow">${(i===2?["ENTER",...line.split(""),"⌫"]:line.split("")).map(k=>`<button class="key ${k.length>1?"wide":""}" data-key="${k}">${k}</button>`).join("")}</div>`).join("");
+ $("keyboard").querySelectorAll("button").forEach(b=>b.onclick=()=>wordKey(b.dataset.key));
+}
+function wordKey(k){if(guesses.length>=6 && guesses[guesses.length-1]!=="PARTY")return;if(k==="⌫")current=current.slice(0,-1);else if(k==="ENTER"){if(current.length!==5){$("wordlemsg").textContent="Enter five letters.";return}guesses.push(current);saveProgress();if(current==="PARTY"){drawWordle();$("wordlemsg").textContent="Correct — PARTY is unlocked!";setTimeout(()=>unlock("wordle"),650);return}current="";if(guesses.length===6){$("wordlemsg").textContent="No tries left. Reset the game to try again.";return}}else if(current.length<5)current+=k;saveProgress();drawWordle()}
+$("wordlereset").onclick=()=>{
+  guesses=[];
+  current="";
+  $("wordlemsg").textContent="Nouvelle partie — fais ton premier essai.";
+  saveProgress();
+  drawWordle();
+};
+document.addEventListener("keydown",e=>{if(activeGame==="wordle"&&$("games").classList.contains("hidden")===false){if(e.key==="Enter")wordKey("ENTER");else if(e.key==="Backspace")wordKey("⌫");else if(/^[a-z]$/i.test(e.key))wordKey(e.key.toUpperCase())}});
+drawWordle();
+
+// CROSSWORD single entry, clue supplied
+const crossInputs=[...$("crossrow").querySelectorAll("input")];
+crossInputs.forEach((input,i)=>input.addEventListener("input",()=>{input.value=input.value.replace(/[^a-z]/gi,"").toUpperCase().slice(0,1);if(input.value&&crossInputs[i+1])crossInputs[i+1].focus()}));
+$("crosscheck").onclick=()=>{if(crossInputs.map(x=>x.value).join("")==="FLIRT"){ $("crossmsg").textContent="Correct — FLIRT is unlocked!";setTimeout(()=>unlock("crossword"),650)}else $("crossmsg").textContent="Not quite. Check the clue and try again."};
+crossInputs.forEach(input=>input.addEventListener("keydown",e=>{if(e.key==="Enter")$("crosscheck").click()}));
+
+// ANAGRAM SOJU
+let anagramPick=Array.isArray(savedProgress?.anagramPick) ? savedProgress.anagramPick.filter(i => Number.isInteger(i) && i >= 0 && i < 4).slice(0,4) : [];
+function drawAnagram(){const letters=["U","O","S","J"];const box=$("anagramletters");box.innerHTML=letters.map((l,i)=>`<button class="letter ${anagramPick.includes(i)?"used":""}" data-i="${i}" ${anagramPick.includes(i)?"disabled":""}>${l}</button>`).join("");box.querySelectorAll("button").forEach(b=>b.onclick=()=>{anagramPick.push(+b.dataset.i);saveProgress();drawAnagram()});$("anagramslots").innerHTML=[0,1,2,3].map((_,i)=>`<div class="slot">${letters[anagramPick[i]]||""}</div>`).join("")}
+$("anagramcheck").onclick=()=>{const answer=anagramPick.map(i=>["U","O","S","J"][i]).join("");if(answer==="SOJU"){$("anagrammsg").textContent="Correct — SOJU is unlocked!";setTimeout(()=>unlock("anagram"),650)}else $("anagrammsg").textContent="Not quite — rearrange the letters."};
+$("anagramreset").onclick=()=>{anagramPick=[];saveProgress();drawAnagram();$("anagrammsg").textContent="Tap the letters in the correct order."};drawAnagram();
+renderBoard();
+saveProgress();
+</script>
+</body></html>
