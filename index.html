@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,23 +24,23 @@ h1{font-size:clamp(36px,8vw,64px);line-height:.98;letter-spacing:-.055em;margin:
     <div class="hero"><h1>Trouve toutes<br><span style="color:var(--pink)">les catégories.</span></h1><p>Quatre mots manquent. Complète les mini-jeux pour les découvrir, puis associe les 16 mots dans 4 catégories différentes. Tu peux jouer en solo ou t'entreaider avec les autres - mais seulement l'un de vous sera le vainqueur.</p></div>
     <div class="step">01 / DÉBLOQUE LES MOTS</div>
     <div class="card">
-      <div class="row"><strong>Mini-game progress</strong><span class="muted small" id="progress">0 / 4 débloqués</span></div>
+      <div class="row"><strong>Progression des mini-jeux</strong><span class="muted small" id="progress">0 / 4 débloqués</span></div>
       <div style="height:7px;background:#403a48;border-radius:9px;margin:13px 0 16px;overflow:hidden"><div id="bar" style="height:100%;width:0;background:var(--pink);transition:.3s"></div></div>
       <div class="challenge-list">
         <button class="challenge" data-game="sopa"><span class="num">01 — WORD HUNT</span><strong>Mots mêlés</strong><span class="status" id="status-sopa">Retrouve le mot caché dans la grille</span></button>
         <button class="challenge" data-game="wordle"><span class="num">02 — GUESS</span><strong>Mot mystère</strong><span class="status" id="status-wordle">Devine le mot en six essais maximum</span></button>
-        <button class="challenge" data-game="crossword"><span class="num">03 — CLUES</span><strong>Mots croisés</strong><span class="status" id="status-crossword">Résous les indices pour trouver le mote</span></button>
+        <button class="challenge" data-game="crossword"><span class="num">03 — CLUES</span><strong>Mots croisés</strong><span class="status" id="status-crossword">Résous les indices pour trouver le mot</span></button>
         <button class="challenge" data-game="anagram"><span class="num">04 — UNSCRAMBLE</span><strong>Anagramme</strong><span class="status" id="status-anagram">Remets les lettres dans le bon ordre</span></button>
       </div>
     </div>
     <div class="step">02 / RÉSOUS LE TABLEAU</div>
     <div class="card">
       <div class="row"><strong>les 16 mots</strong><span class="muted small" id="boardcount">12 / 16 visibles</span></div>
-      <p class="small muted" style="margin:8px 0 14px">Selectionne 4 mots qui vont ensemble. Les quatre mots manquants apparaîtront au fur et à mesure que tu trouves les mini-jeux.</p>
+      <p class="small muted" style="margin:8px 0 14px">Sélectionne 4 mots qui vont ensemble. Les quatre mots manquants apparaîtront au fur et à mesure que tu trouves les mini-jeux.</p>
       <div id="groups"></div>
       <div class="wordgrid" id="board"></div>
       <div class="feedback" id="boardmsg"></div>
-      <div class="btnrow"><button class="btn" id="submitGroup" disabled>Soumettre groupe</button><button class="btn secondary" id="clearGroup">Clear</button></div>
+      <div class="btnrow"><button class="btn" id="submitGroup" disabled>Soumettre groupe</button><button class="btn secondary" id="clearGroup">Effacer</button></div>
       <p class="small muted" style="margin:12px 0 0">Trouve tous les groupes. Tu as 4 erreurs disponibles.</p>
     </div>
     <div class="footer">Made by 182ac Inc. Had AI help to code this, so if we burn next summer - my bad guys ㅜㅜ.</div>
@@ -55,12 +55,12 @@ h1{font-size:clamp(36px,8vw,64px);line-height:.98;letter-spacing:-.055em;margin:
     </div>
     <div class="card game" id="game-wordle">
       <div class="step">MINI-GAME 02</div><h2>Wordle</h2><p>Devine le mot, en 6 essais. Vert = bonne lettre, bon emplacement. Jaune = bonne lettre, mauvais emplacement.</p>
-      <div id="wordlegrid"></div><div class="keyboard" id="keyboard"></div><div class="feedback" id="wordlemsg">Fais ton premier essai.</div>
+      <div id="wordlegrid"></div><div class="keyboard" id="keyboard"></div><div class="feedback" id="wordlemsg">Fais ton premier essai.</div><div class="btnrow"><button class="btn secondary" id="wordlereset">Recommencer ce mini-jeu</button></div>
     </div>
     <div class="card game" id="game-crossword">
       <div class="step">MINI-GAME 03</div><h2>Crossword</h2><p>Lis l'indice et tappe la réponse. Le mot est en anglais.</p>
       <div class="clue"><strong>Across 1</strong><p style="margin:6px 0">A playful word for showing romantic interest or trying to charm someone.(= un mot pour montrer de l'intérêt romantique ou essayer de charmer quelqu'un)</p><div class="crossrow" id="crossrow"><input maxlength="1" aria-label="Letter 1"><input maxlength="1" aria-label="Letter 2"><input maxlength="1" aria-label="Letter 3"><input maxlength="1" aria-label="Letter 4"><input maxlength="1" aria-label="Letter 5"></div></div>
-      <div class="feedback" id="crossmsg"></div><button class="btn" id="crosscheck">Verifier la réponse</button>
+      <div class="feedback" id="crossmsg"></div><button class="btn" id="crosscheck">Vérifier la réponse</button>
     </div>
     <div class="card game" id="game-anagram">
       <div class="step">MINI-GAME 04</div><h2>Anagram</h2><p>Réarrange les lettres de sorte qu'ils forment un mot. Le mot est en anglais.</p>
@@ -80,14 +80,52 @@ const WORDS = [
 ];
 const GROUP_NAMES=["ACCOUNTS","GO-TO PICKS","SPOTIFY SONGS","RENTRÉE LOOKS"];
 const TARGET={sopa:"FLY",wordle:"PARTY",crossword:"FLIRT",anagram:"SOJU"};
-const unlocked=new Set(), selected=new Set(), solved=new Set(); let mistakes=0, activeGame=null;
+const SAVE_KEY = "cathy22-hidden-layer-progress-v1";
 const $=id=>document.getElementById(id);
-const SHUFFLED_WORDS = [...WORDS];
 
-for (let i = SHUFFLED_WORDS.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-  [SHUFFLED_WORDS[i], SHUFFLED_WORDS[j]] =
-  [SHUFFLED_WORDS[j], SHUFFLED_WORDS[i]];
+function loadSavedProgress(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!saved || typeof saved !== "object") return null;
+    return saved;
+  } catch (error) {
+    return null;
+  }
+}
+const savedProgress = loadSavedProgress();
+const validGameIds = ["sopa","wordle","crossword","anagram"];
+const unlocked = new Set((savedProgress?.unlocked || []).filter(id => validGameIds.includes(id)));
+const selected = new Set();
+const solved = new Set((savedProgress?.solved || []).filter(g => Number.isInteger(g) && g >= 0 && g < 4));
+let mistakes = Number.isInteger(savedProgress?.mistakes) ? Math.max(0, Math.min(4, savedProgress.mistakes)) : 0;
+let activeGame=null;
+
+const SHUFFLED_WORDS = Array.isArray(savedProgress?.wordOrder)
+  ? savedProgress.wordOrder.map(word => WORDS.find(item => item.word === word)).filter(Boolean)
+  : [...WORDS];
+
+if (SHUFFLED_WORDS.length !== WORDS.length || new Set(SHUFFLED_WORDS.map(w => w.word)).size !== WORDS.length) {
+  SHUFFLED_WORDS.splice(0, SHUFFLED_WORDS.length, ...WORDS);
+  for (let i = SHUFFLED_WORDS.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [SHUFFLED_WORDS[i], SHUFFLED_WORDS[j]] = [SHUFFLED_WORDS[j], SHUFFLED_WORDS[i]];
+  }
+}
+
+function saveProgress(){
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      unlocked: [...unlocked],
+      solved: [...solved],
+      mistakes,
+      wordOrder: SHUFFLED_WORDS.map(item => item.word),
+      wordleGuesses: guesses,
+      wordleCurrent: current,
+      anagramPick
+    }));
+  } catch (error) {
+    // The game still works if browser storage is unavailable.
+  }
 }
 
 function visibleWords(){
@@ -107,7 +145,7 @@ function renderBoard(){
   $("clearGroup").disabled=selected.size===0;
   if(solved.size===4){$("home").classList.add("hidden");$("games").classList.add("hidden");$("win").classList.remove("hidden")}
 }
-function unlock(id){unlocked.add(id);selected.clear();$("games").classList.add("hidden");$("home").classList.remove("hidden");renderBoard()}
+function unlock(id){unlocked.add(id);selected.clear();saveProgress();$("games").classList.add("hidden");$("home").classList.remove("hidden");renderBoard()}
 document.querySelectorAll(".challenge").forEach(b=>b.onclick=()=>openGame(b.dataset.game));
 function openGame(id){if(unlocked.has(id))return;$("home").classList.add("hidden");$("games").classList.remove("hidden");document.querySelectorAll(".game").forEach(g=>g.classList.remove("active"));$("game-"+id).classList.add("active");activeGame=id}
 $("back").onclick=()=>{$("games").classList.add("hidden");$("home").classList.remove("hidden")};
@@ -115,20 +153,21 @@ $("back").onclick=()=>{$("games").classList.add("hidden");$("home").classList.re
 $("submitGroup").onclick=()=>{
  if(selected.size!==4)return;const arr=[...selected], group=WORDS.find(w=>w.word===arr[0])?.group;
  if(arr.every(w=>WORDS.find(x=>x.word===w)?.group===group)&&!solved.has(group)){
-   solved.add(group);$("boardmsg").textContent="Correct group!";$("boardmsg").style.color="var(--mint)";
- }else{mistakes++;$("boardmsg").textContent=`Not quite — ${Math.max(0,4-mistakes)} mistakes remaining.`;$("boardmsg").style.color="var(--gold)";if(mistakes>=4)$("boardmsg").textContent="No mistakes left — keep trying for this demo!"}
+   solved.add(group);saveProgress();$("boardmsg").textContent="Correct group!";$("boardmsg").style.color="var(--mint)";
+ }else{mistakes++;saveProgress();$("boardmsg").textContent=`Not quite — ${Math.max(0,4-mistakes)} mistakes remaining.`;$("boardmsg").style.color="var(--gold)";if(mistakes>=4)$("boardmsg").textContent="No mistakes left — keep trying for this demo!"}
  selected.clear();renderBoard();
 };
 $("clearGroup").onclick=()=>{selected.clear();$("boardmsg").textContent="";renderBoard()};
 
 // SOPA: FLY hidden diagonally
-const sopaRows=["FQZABCD","XLYMNOP","RSTUVWX","ABCDFGH","IJKLMNO","PQYSTUV","WXRZABC"];
+const sopaRows=["FQZABCD","XLYMNOP","RSTUVWX","ABCDFGH","IJKLMNO","PQRSTUV","WXYZABC"];
 let sopaPick=[];
 function drawSopa(){const grid=$("sopagrid");grid.innerHTML=sopaRows.join("").split("").map((c,i)=>`<button class="searchcell" data-i="${i}">${c}</button>`).join("");grid.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(sopaPick.includes(i))sopaPick=sopaPick.filter(x=>x!==i);else sopaPick.push(i);b.classList.toggle("pick",sopaPick.includes(i));const letters=sopaPick.map(n=>sopaRows[Math.floor(n/7)][n%7]).join("");if(letters==="FLY"){b.classList.add("found");$("sopamsg").textContent="Found it — FLY is unlocked!";setTimeout(()=>unlock("sopa"),650)}else if(sopaPick.length===3){$("sopamsg").textContent="Not that word. Try again.";sopaPick=[];setTimeout(drawSopa,450)}})}
 $("sopaclear").onclick=()=>{sopaPick=[];drawSopa();$("sopamsg").textContent="Find the word in the grid."};drawSopa();
 
 // WORDLE PARTY
-let guesses=[], current="";
+let guesses=Array.isArray(savedProgress?.wordleGuesses) ? savedProgress.wordleGuesses.filter(g => typeof g === "string" && /^[A-Z]{5}$/.test(g)).slice(0,6) : [];
+let current=typeof savedProgress?.wordleCurrent === "string" ? savedProgress.wordleCurrent.replace(/[^A-Z]/g, "").slice(0,5) : "";
 const keys=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
 function drawWordle(){
  const grid=$("wordlegrid");grid.innerHTML="";
@@ -136,7 +175,14 @@ function drawWordle(){
  $("keyboard").innerHTML=keys.map((line,i)=>`<div class="keyrow">${(i===2?["ENTER",...line.split(""),"⌫"]:line.split("")).map(k=>`<button class="key ${k.length>1?"wide":""}" data-key="${k}">${k}</button>`).join("")}</div>`).join("");
  $("keyboard").querySelectorAll("button").forEach(b=>b.onclick=()=>wordKey(b.dataset.key));
 }
-function wordKey(k){if(k==="⌫")current=current.slice(0,-1);else if(k==="ENTER"){if(current.length!==5){$("wordlemsg").textContent="Enter five letters.";return}guesses.push(current);if(current==="PARTY"){drawWordle();$("wordlemsg").textContent="Correct — PARTY is unlocked!";setTimeout(()=>unlock("wordle"),650);return}current="";if(guesses.length===6){$("wordlemsg").textContent="No tries left. Reset the game to try again.";return}}else if(current.length<5)current+=k;drawWordle()}
+function wordKey(k){if(guesses.length>=6 && guesses[guesses.length-1]!=="PARTY")return;if(k==="⌫")current=current.slice(0,-1);else if(k==="ENTER"){if(current.length!==5){$("wordlemsg").textContent="Enter five letters.";return}guesses.push(current);saveProgress();if(current==="PARTY"){drawWordle();$("wordlemsg").textContent="Correct — PARTY is unlocked!";setTimeout(()=>unlock("wordle"),650);return}current="";if(guesses.length===6){$("wordlemsg").textContent="No tries left. Reset the game to try again.";return}}else if(current.length<5)current+=k;saveProgress();drawWordle()}
+$("wordlereset").onclick=()=>{
+  guesses=[];
+  current="";
+  $("wordlemsg").textContent="Nouvelle partie — fais ton premier essai.";
+  saveProgress();
+  drawWordle();
+};
 document.addEventListener("keydown",e=>{if(activeGame==="wordle"&&$("games").classList.contains("hidden")===false){if(e.key==="Enter")wordKey("ENTER");else if(e.key==="Backspace")wordKey("⌫");else if(/^[a-z]$/i.test(e.key))wordKey(e.key.toUpperCase())}});
 drawWordle();
 
@@ -147,10 +193,11 @@ $("crosscheck").onclick=()=>{if(crossInputs.map(x=>x.value).join("")==="FLIRT"){
 crossInputs.forEach(input=>input.addEventListener("keydown",e=>{if(e.key==="Enter")$("crosscheck").click()}));
 
 // ANAGRAM SOJU
-let anagramPick=[];
-function drawAnagram(){const letters=["U","O","S","J"];const box=$("anagramletters");box.innerHTML=letters.map((l,i)=>`<button class="letter ${anagramPick.includes(i)?"used":""}" data-i="${i}" ${anagramPick.includes(i)?"disabled":""}>${l}</button>`).join("");box.querySelectorAll("button").forEach(b=>b.onclick=()=>{anagramPick.push(+b.dataset.i);drawAnagram()});$("anagramslots").innerHTML=[0,1,2,3].map((_,i)=>`<div class="slot">${letters[anagramPick[i]]||""}</div>`).join("")}
+let anagramPick=Array.isArray(savedProgress?.anagramPick) ? savedProgress.anagramPick.filter(i => Number.isInteger(i) && i >= 0 && i < 4).slice(0,4) : [];
+function drawAnagram(){const letters=["U","O","S","J"];const box=$("anagramletters");box.innerHTML=letters.map((l,i)=>`<button class="letter ${anagramPick.includes(i)?"used":""}" data-i="${i}" ${anagramPick.includes(i)?"disabled":""}>${l}</button>`).join("");box.querySelectorAll("button").forEach(b=>b.onclick=()=>{anagramPick.push(+b.dataset.i);saveProgress();drawAnagram()});$("anagramslots").innerHTML=[0,1,2,3].map((_,i)=>`<div class="slot">${letters[anagramPick[i]]||""}</div>`).join("")}
 $("anagramcheck").onclick=()=>{const answer=anagramPick.map(i=>["U","O","S","J"][i]).join("");if(answer==="SOJU"){$("anagrammsg").textContent="Correct — SOJU is unlocked!";setTimeout(()=>unlock("anagram"),650)}else $("anagrammsg").textContent="Not quite — rearrange the letters."};
-$("anagramreset").onclick=()=>{anagramPick=[];drawAnagram();$("anagrammsg").textContent="Tap the letters in the correct order."};drawAnagram();
+$("anagramreset").onclick=()=>{anagramPick=[];saveProgress();drawAnagram();$("anagrammsg").textContent="Tap the letters in the correct order."};drawAnagram();
 renderBoard();
+saveProgress();
 </script>
 </body></html>
