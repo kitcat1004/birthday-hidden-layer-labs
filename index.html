@@ -100,15 +100,22 @@ const solved = new Set((savedProgress?.solved || []).filter(g => Number.isIntege
 let mistakes = Number.isInteger(savedProgress?.mistakes) ? Math.max(0, Math.min(4, savedProgress.mistakes)) : 0;
 let activeGame=null;
 
-const SHUFFLED_WORDS = Array.isArray(savedProgress?.wordOrder)
-  ? savedProgress.wordOrder.map(word => WORDS.find(item => item.word === word)).filter(Boolean)
-  : [...WORDS];
+const savedWordOrder = Array.isArray(savedProgress?.wordOrder)
+  ? savedProgress.wordOrder.map(word => WORDS.find(w => w.word === word)).filter(Boolean)
+  : [];
 
-if (SHUFFLED_WORDS.length !== WORDS.length || new Set(SHUFFLED_WORDS.map(w => w.word)).size !== WORDS.length) {
-  SHUFFLED_WORDS.splice(0, SHUFFLED_WORDS.length, ...WORDS);
+const hasValidSavedOrder =
+  savedProgress?.shuffleVersion === 2 &&
+  savedWordOrder.length === WORDS.length &&
+  new Set(savedWordOrder.map(w => w.word)).size === WORDS.length;
+
+const SHUFFLED_WORDS = hasValidSavedOrder ? savedWordOrder : [...WORDS];
+
+if (!hasValidSavedOrder) {
   for (let i = SHUFFLED_WORDS.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [SHUFFLED_WORDS[i], SHUFFLED_WORDS[j]] = [SHUFFLED_WORDS[j], SHUFFLED_WORDS[i]];
+    [SHUFFLED_WORDS[i], SHUFFLED_WORDS[j]] =
+    [SHUFFLED_WORDS[j], SHUFFLED_WORDS[i]];
   }
 }
 function saveProgress(){
@@ -117,7 +124,8 @@ function saveProgress(){
       unlocked: [...unlocked],
       solved: [...solved],
       mistakes,
-      wordOrder: SHUFFLED_WORDS.map(item => item.word),
+      shuffleVersion: 2,
+wordOrder: SHUFFLED_WORDS.map(item => item.word),
       wordleGuesses: guesses,
       wordleCurrent: current,
       anagramPick
